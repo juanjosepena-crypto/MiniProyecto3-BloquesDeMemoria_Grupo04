@@ -32,20 +32,12 @@
   OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 -->
 
-<?import javafx.geometry.Insets?>
-<?import javafx.scene.control.Button?>
-<?import javafx.scene.control.ComboBox?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.layout.AnchorPane?>
-<?import javafx.scene.layout.BorderPane?>
-<?import javafx.scene.layout.ColumnConstraints?>
-<?import javafx.scene.layout.GridPane?>
-<?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.StackPane?>
-<?import javafx.scene.layout.VBox?>
-<?import javafx.scene.shape.Rectangle?>
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.*?>
 
-<AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/21.0.6" xmlns:fx="http://javafx.com/fxml/1">
+<AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="co.edu.univalle.poe.mvc.controller.CJuego">
    <children>
       <BorderPane layoutX="-1.0" prefHeight="400.0" prefWidth="608.0">
          <bottom>
@@ -109,7 +101,7 @@
                               <Insets left="25.0" />
                            </HBox.margin>
                         </ComboBox>
-                        <Button fx:id="btnNuevaPartida" mnemonicParsing="false" text="Nueva Partida">
+                        <Button fx:id="btnNuevaPartida" mnemonicParsing="false" onAction="#onNuevaPartida" text="Nueva Partida">
                            <opaqueInsets>
                               <Insets />
                            </opaqueInsets>
@@ -117,7 +109,7 @@
                               <Insets left="25.0" />
                            </HBox.margin>
                         </Button>
-                        <Button fx:id="btnGuardarPartida" mnemonicParsing="false" text="Guardar Partida">
+                        <Button fx:id="btnGuardarPartida" mnemonicParsing="false" onAction="#onGuardarPartida" text="Guardar Partida">
                            <opaqueInsets>
                               <Insets />
                            </opaqueInsets>
@@ -125,7 +117,7 @@
                               <Insets left="25.0" />
                            </HBox.margin>
                         </Button>
-                        <Button fx:id="btnContinuarPartida" mnemonicParsing="false" text="Continuar partida">
+                        <Button fx:id="btnContinuarPartida" mnemonicParsing="false" onAction="#onContinuarPartida" text="Continuar partida">
                            <HBox.margin>
                               <Insets left="25.0" />
                            </HBox.margin>

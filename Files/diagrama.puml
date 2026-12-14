@@ -29,7 +29,7 @@ class VJuego {
 }
 
 class CJuego {
-    - cmbNivel : ComboBox<NivelDificultad>
+    - cmbNivel : ComboBox<MNivelDificultad>
     - btnNuevaPartida : Button
     - btnGuardarPartida : Button
     - btnContinuarPartida : Button
