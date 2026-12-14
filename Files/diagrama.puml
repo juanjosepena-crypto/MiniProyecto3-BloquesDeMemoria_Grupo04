@@ -1,0 +1,188 @@
+@startuml
+'https://plantuml.com/sequence-diagram
+
+title Bloques de Memoria - Grupo 04
+
+class Launcher {
+    + main (args : String[] ) : void
+}
+
+class MainApp {
+    + start(stage : Stage) : void
+    + main(args : String[]) : void
+}
+
+class VJuego {
+    - cmbNivel : ComboBox<NivelDificultad>
+    - btnNuevaPartida : Button
+    - btnGuardarPartida : Button
+    - btnContinuarPartida : Button
+
+    - lblNivelActual : Label
+    - lblIntentos : Label
+    - lblParejas : Label
+    - lblMensaje : Label
+
+    - gridTablero : GridPane
+    --
+    //Sólo objetos en pantalla, nada de métodos
+}
+
+class CJuego {
+    - cmbNivel : ComboBox<NivelDificultad>
+    - btnNuevaPartida : Button
+    - btnGuardarPartida : Button
+    - btnContinuarPartida : Button
+    - lblNivelActual : Label
+    - lblIntentos : Label
+    - lblParejas : Label
+    - lblMensaje : Label
+    - gridTablero : GridPane
+    - modelo : JuegoMemoria
+    - persistencia : GestorPersistencia
+    - pausaDesacierto : PauseTransition
+    - botonesTablero : Button[][]
+    --
+    + initialize() : void
+    - onNuevaPartida() : void
+    - onGuardarPartida() : void
+    - onContinuarPartida() : void
+    - iniciarNuevaPartidaConNivel(nivel : NivelDificultad) : void
+    - construirTableroGrafico() : void
+    - manejarSeleccionBloque(fila : int, columna : int) : void
+    - refrescarTablero() : void
+    - actualizarIndicadores() : void
+}
+
+enum MNivelDificultad {
+    FACIL("Fácil", 2, 4)
+    INTERMEDIO("Intermedio", 4, 4)
+    AVANZADO("Avanzado", 4, 6)
+    --
+    - nombre : String
+    - filas : int
+    - columnas : int
+    + getNombre() : String
+    + getFilas() : int
+    + getColumnas() : int
+    + getTotalBloques() : int
+    + getTotalParejas() : int
+}
+
+enum MEstadoBloque {
+    OCULTO
+    VOLTEADO
+    EMPAREJADO
+}
+
+enum MResultadoJugada {
+    IGNORADA
+    PRIMER_BLOQUE_VOLTEADO
+    PAREJA_ENCONTRADA
+    NO_COINCIDEN
+    PARTIDA_COMPLETADA
+}
+
+class MBloque {
+    - {static} serialVersionUID : long = 1L
+    - fila : int
+    - columna : int
+    - simbolo : String
+    - estado : EstadoBloque
+    --
+    + MBloque(fila : int, columna : int, simbolo : String)
+    + copiar() : Bloque
+    + voltear() : void
+    + ocultar() : void
+    + emparejar() : void
+    + estaOculto() : boolean
+    + estaVolteado() : boolean
+    + estaEmparejado() : boolean
+}
+
+class MEstadoPartida {
+    - {static} serialVersionUID : long = 1L
+    - nivel : NivelDificultad
+    - tablero : Bloque[][]
+    - parejasEncontradas : int
+    - intentos : int
+    --
+    + MEstadoPartida(nivel : NivelDificultad, tablero : Bloque[][], parejasEncontradas : int, intentos : int)
+    + getNivel() : NivelDificultad
+    + getTableroCopia() : Bloque[][]
+    + getParejasEncontradas() : int
+    + getIntentos() : int
+    + validar() : void
+}
+
+class MJuegoMemoria {
+    - {static} SIMBOLOS_DISPONIBLES : List<String>
+    - nivel : NivelDificultad
+    - tablero : Bloque[][]
+    - intentos : int
+    - parejasEncontradas : int
+    - primerBloqueSeleccionado : Bloque
+    - segundoBloqueSeleccionado : Bloque
+    - enPausa : boolean
+    - partidaFinalizada : boolean
+    --
+    + iniciarNuevaPartida(nivel : NivelDificultad) : void
+    + seleccionarBloque(fila : int, columna : int) : ResultadoJugada
+    + finalizarPausaDesacierto() : void
+    + puedeGuardar() : boolean
+    + exportarEstado() : EstadoPartida
+    + cargarDesdeEstado(estado : EstadoPartida) : void
+}
+
+class MGestorPersistencia {
+    + {static} NOMBRE_ARCHIVO_POR_DEFECTO : String
+    - rutaArchivo : Path
+    --
+    + MGestorPersistencia()
+    + MGestorPersistencia(rutaArchivo : Path)
+    + existePartidaGuardada() : boolean
+    + guardarPartida(estado : EstadoPartida) : void
+    + cargarPartida() : EstadoPartida
+}
+
+class MPersistenciaException {
+    - tipoError : TipoError
+    + getTipoError() : TipoError
+}
+
+enum "MPersistenciaException.TipoError" as TipoError {
+    NO_EXISTE
+    ERROR_ESCRITURA
+    ERROR_LECTURA
+    ARCHIVO_INVALIDO
+}
+
+
+Launcher ..> MainApp
+MainApp ..> VJuego
+VJuego ..> CJuego : onAction's, código botones
+CJuego ..> VJuego : Estado Botones
+
+CJuego *-- MJuegoMemoria : gestiona lógica
+CJuego *-- MGestorPersistencia : persiste estado
+CJuego ..> MResultadoJugada : interpreta
+CJuego ..> MNivelDificultad : selecciona, devuelve Grid (x,y)
+CJuego ..> MEstadoPartida : transfiere
+CJuego ..> MPersistenciaException : captura errores
+
+MJuegoMemoria *-- "8..24" MBloque : tablero
+MJuegoMemoria --> MNivelDificultad : nivel actual
+MJuegoMemoria ..> MResultadoJugada : retorna
+MJuegoMemoria ..> MEstadoPartida : exporta / carga
+
+MBloque --> MEstadoBloque : estado
+MBloque ..|> Serializable
+
+MEstadoPartida ..|> Serializable
+MEstadoPartida --> MNivelDificultad : nivel
+MEstadoPartida *-- "8..24" MBloque : copia tablero
+
+MGestorPersistencia ..> MEstadoPartida : serializa / deserializa
+MPersistenciaException *-- TipoError
+
+@enduml
