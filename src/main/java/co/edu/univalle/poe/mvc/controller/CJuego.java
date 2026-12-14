@@ -34,4 +34,27 @@ public class CJuego {
 
     @FXML
     private GridPane gridTablero;
+
+    @FXML
+    private void onNuevaPartida() {
+        MNivelDificultad nivelElegido = cmbNivel.getValue();
+        /*nivelElegido de tipo MNivelDificultad que va a tener los valores de cmbNivel
+         ...(sólo Valores de MNivelDificultad), asignando los valores que tenga el nivel seleccionado */
+        if (nivelElegido == null) {
+            nivelElegido = MNivelDificultad.FACIL;
+            cmbNivel.setValue(nivelElegido);
+        }
+//    iniciarNuevaPartidaConNivel(nivelElegido);
+    }
+
+    @FXML
+    private void onGuardarPartida() {
+
+    }
+
+    @FXML
+    private void onContinuarPartida() {
+
+    }
+
 }
