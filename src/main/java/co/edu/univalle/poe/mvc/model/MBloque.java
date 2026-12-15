@@ -1,9 +1,10 @@
 package co.edu.univalle.poe.mvc.model;
 
-//import java.io.Serializable;
-//import java.util.Objects;
+import java.io.Serializable;
 
-public class MBloque {
+public class MBloque implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     private final int fila;
     private final int columna;
@@ -69,4 +70,9 @@ public class MBloque {
     public void emparejar() {
         this.estado = MEstadoBloque.EMPAREJADO;
     }
+
+    public MBloque copiar() {
+        return new MBloque(fila, columna, simbolo, estado);
+    }
+
 }

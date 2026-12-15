@@ -38,6 +38,7 @@ public class CJuego {
     private GridPane gridTablero;
 
     private final MJuegoMemoria modelo = new MJuegoMemoria();
+    private final MGestorPersistencia persistencia = new MGestorPersistencia();
 
     private Button[][] botonesTablero; //Un botón por cada bloque del modelo, en la misma posición
 
@@ -53,6 +54,7 @@ public class CJuego {
         pausaDesacierto.setOnFinished(evento -> {
             modelo.finalizarPausaDesacierto();
             refrescarTablero();
+            actualizarBotones();
             lblMensaje.setText("Selecciona el primer bloque.");
         });
     }
@@ -70,6 +72,7 @@ public class CJuego {
         modelo.iniciarNuevaPartida(nivelElegido);
         construirTableroGrafico();
         actualizarIndicadores();
+        actualizarBotones();
         lblMensaje.setText("Partida nueva. Selecciona el primer bloque.");
     }
 
@@ -103,6 +106,7 @@ public class CJuego {
         }
         refrescarTablero();
         actualizarIndicadores();
+        actualizarBotones();
 
         switch (resultado) {
             case PRIMER_BLOQUE_VOLTEADO:
@@ -132,10 +136,14 @@ public class CJuego {
 
                 boton.setText(bloque.estaOculto() ? "?" : bloque.getSimbolo());
                 boton.getStyleClass().removeAll("volteado", "emparejado");
+                boton.setGraphic(null);
                 if (bloque.estaVolteado()) {
                     boton.getStyleClass().add("volteado");
                 } else if (bloque.estaEmparejado()) {
                     boton.getStyleClass().add("emparejado");
+                    Label marca = new Label("✓");
+                    marca.getStyleClass().add("marca");
+                    boton.setGraphic(marca);
                 }
             }
         }
@@ -149,13 +157,34 @@ public class CJuego {
         lblParejas.setText(modelo.getParejasEncontradas() + " de " + nivel.getTotalParejas());
     }
 
+    /** Guardar sólo se habilita entre intentos; Continuar, en cualquier momento menos durante la pausa. */
+    private void actualizarBotones() {
+        btnGuardarPartida.setDisable(!modelo.puedeGuardar());
+        btnContinuarPartida.setDisable(modelo.estaEnPausa());
+    }
+
     @FXML
     private void onGuardarPartida() {
-
+        try {
+            persistencia.guardarPartida(modelo.exportarEstado());
+            lblMensaje.setText("Partida guardada. Selecciona el primer bloque.");
+        } catch (MPersistenciaException e) {
+            lblMensaje.setText(e.getMessage());
+        }
     }
 
     @FXML
     private void onContinuarPartida() {
-
+        try {
+            modelo.cargarDesdeEstado(persistencia.cargarPartida());
+        } catch (MPersistenciaException e) {
+            lblMensaje.setText(e.getMessage()); //La partida actual, si la hay, no cambia
+            return;
+        }
+        cmbNivel.setValue(modelo.getNivel());
+        construirTableroGrafico();
+        actualizarIndicadores();
+        actualizarBotones();
+        lblMensaje.setText("Partida recuperada. Selecciona el primer bloque.");
     }
 }

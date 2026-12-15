@@ -100,6 +100,30 @@ public class MJuegoMemoria {
         segundoBloqueSeleccionado = null;
     }
 
+    /** Sólo se puede guardar con una partida en curso y sin bloques pendientes por comparar u ocultar. */
+    public boolean puedeGuardar() {
+        return tablero != null && !partidaFinalizada && !enPausa && primerBloqueSeleccionado == null;
+    }
+
+    public MEstadoPartida exportarEstado() {
+        if (!puedeGuardar()) {
+            throw new IllegalStateException("La partida no se puede guardar en este momento.");
+        }
+        return new MEstadoPartida(nivel, tablero, parejasEncontradas, intentos);
+    }
+
+    /** Reemplaza la partida actual por la guardada, lista para el siguiente intento. */
+    public void cargarDesdeEstado(MEstadoPartida estado) {
+        estado.validar();
+        this.nivel = estado.getNivel();
+        this.tablero = estado.getTableroCopia();
+        this.parejasEncontradas = estado.getParejasEncontradas();
+        this.intentos = estado.getIntentos();
+        limpiarSeleccion();
+        this.enPausa = false;
+        this.partidaFinalizada = false;
+    }
+
     //Métodos de consulta: el controlador los usa para mostrar los datos, sin modificarlos
     public MNivelDificultad getNivel() {
         return nivel;
