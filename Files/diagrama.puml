@@ -90,6 +90,7 @@ class MBloque {
     - simbolo : String
     - estado : EstadoBloque
     --
+    + MBloque(fila : int, columna : int, simbolo : String, estado : MEstadoBloque)
     + MBloque(fila : int, columna : int, simbolo : String)
     + copiar() : Bloque
     + voltear() : void

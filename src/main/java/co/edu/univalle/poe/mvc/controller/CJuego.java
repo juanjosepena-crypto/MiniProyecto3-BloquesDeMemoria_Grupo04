@@ -35,6 +35,8 @@ public class CJuego {
     @FXML
     private GridPane gridTablero;
 
+//    private final JuegoMemoria modelo = new JuegoMemoria();
+
     @FXML
     private void onNuevaPartida() {
         MNivelDificultad nivelElegido = cmbNivel.getValue();
@@ -56,5 +58,4 @@ public class CJuego {
     private void onContinuarPartida() {
 
     }
-
 }
