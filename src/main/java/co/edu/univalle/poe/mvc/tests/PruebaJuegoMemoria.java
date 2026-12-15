@@ -9,5 +9,6 @@ public class PruebaJuegoMemoria {
         // Probamos a crear una partida con ciertos valores predeterminados
         MJuegoMemoria mjuego = new MJuegoMemoria();
         mjuego.iniciarNuevaPartida(MNivelDificultad.AVANZADO);
+
     }
 }

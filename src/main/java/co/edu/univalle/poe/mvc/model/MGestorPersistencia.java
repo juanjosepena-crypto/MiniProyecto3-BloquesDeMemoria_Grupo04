@@ -52,10 +52,9 @@ public class MGestorPersistencia {
 
         try (ObjectInputStream entrada = new ObjectInputStream(Files.newInputStream(rutaArchivo))) {
             Object objeto = entrada.readObject();
-            if (!(objeto instanceof MEstadoPartida)) {
+            if (!(objeto instanceof MEstadoPartida estado)) {
                 throw archivoInvalido(null);
             }
-            MEstadoPartida estado = (MEstadoPartida) objeto;
             estado.validar();
             return estado;
         } catch (ObjectStreamException | EOFException | ClassNotFoundException | RuntimeException e) {

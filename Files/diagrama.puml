@@ -6,24 +6,18 @@ title Bloques de Memoria - Grupo 04
 set separator none
 hide empty members
 
-legend right
-  <<Hecho>> : implementado en el código
-  <<Parcial>> : existe, pero le falta lo indicado en "Pendiente"
-  <<Pendiente>> : todavía no existe
-endlegend
-
 package "co.edu.univalle.poe.mvc" {
 
-    class Launcher <<Hecho>> {
+    class Launcher {
         + {static} main(args : String[]) : void
     }
 
-    class BloquesMemoriaApplication <<Hecho>> {
+    class BloquesMemoriaApplication {
         + start(stage : Stage) : void
     }
 
     package "view" {
-        class "VJuego.fxml" as VJuego <<FXML>> <<Hecho>> {
+        class "VJuego.fxml" as VJuego <<FXML>> {
             cmbNivel : ComboBox<MNivelDificultad>
             btnNuevaPartida : Button
             btnGuardarPartida : Button
@@ -37,7 +31,7 @@ package "co.edu.univalle.poe.mvc" {
     }
 
     package "controller" {
-        class CJuego <<Parcial>> {
+        class CJuego {
             - cmbNivel : ComboBox<MNivelDificultad>
             - btnNuevaPartida : Button
             - btnGuardarPartida : Button
@@ -48,6 +42,7 @@ package "co.edu.univalle.poe.mvc" {
             - lblMensaje : Label
             - gridTablero : GridPane
             - modelo : MJuegoMemoria
+            - persistencia : MGestorPersistencia
             - botonesTablero : Button[][]
             - pausaDesacierto : PauseTransition
             --
@@ -57,15 +52,14 @@ package "co.edu.univalle.poe.mvc" {
             - manejarSeleccionBloque(fila : int, columna : int) : void
             - refrescarTablero() : void
             - actualizarIndicadores() : void
-            .. Pendiente ..
-            - persistencia : MGestorPersistencia
+            - actualizarBotones() : void
             - onGuardarPartida() : void
             - onContinuarPartida() : void
         }
     }
 
     package "model" {
-        enum MNivelDificultad <<Hecho>> {
+        enum MNivelDificultad {
             FACIL("Fácil", 2, 4)
             INTERMEDIO("Intermedio", 4, 4)
             AVANZADO("Avanzado", 4, 6)
@@ -82,13 +76,13 @@ package "co.edu.univalle.poe.mvc" {
             + toString() : String
         }
 
-        enum MEstadoBloque <<Hecho>> {
+        enum MEstadoBloque {
             OCULTO
             VOLTEADO
             EMPAREJADO
         }
 
-        enum MResultadoJugada <<Hecho>> {
+        enum MResultadoJugada {
             IGNORADA
             PRIMER_BLOQUE_VOLTEADO
             PAREJA_ENCONTRADA
@@ -96,7 +90,8 @@ package "co.edu.univalle.poe.mvc" {
             PARTIDA_COMPLETADA
         }
 
-        class MBloque <<Parcial>> {
+        class MBloque {
+            - {static} serialVersionUID : long = 1L
             - fila : int
             - columna : int
             - simbolo : String
@@ -114,13 +109,10 @@ package "co.edu.univalle.poe.mvc" {
             + voltear() : void
             + ocultar() : void
             + emparejar() : void
-            .. Pendiente ..
-            - {static} serialVersionUID : long = 1L
             + copiar() : MBloque
-            Implementar Serializable
         }
 
-        class MJuegoMemoria <<Parcial>> {
+        class MJuegoMemoria {
             - {static} SIMBOLOS_DISPONIBLES : List<String>
             - nivel : MNivelDificultad
             - tablero : MBloque[][]
@@ -141,13 +133,12 @@ package "co.edu.univalle.poe.mvc" {
             + seleccionarBloque(fila : int, columna : int) : MResultadoJugada
             + finalizarPausaDesacierto() : void
             - limpiarSeleccion() : void
-            .. Pendiente ..
             + puedeGuardar() : boolean
             + exportarEstado() : MEstadoPartida
             + cargarDesdeEstado(estado : MEstadoPartida) : void
         }
 
-        class MEstadoPartida <<Pendiente>> {
+        class MEstadoPartida {
             - {static} serialVersionUID : long = 1L
             - nivel : MNivelDificultad
             - tablero : MBloque[][]
@@ -162,7 +153,7 @@ package "co.edu.univalle.poe.mvc" {
             + validar() : void
         }
 
-        class MGestorPersistencia <<Pendiente>> {
+        class MGestorPersistencia {
             + {static} NOMBRE_ARCHIVO_POR_DEFECTO : String
             - rutaArchivo : Path
             --
@@ -173,13 +164,15 @@ package "co.edu.univalle.poe.mvc" {
             + cargarPartida() : MEstadoPartida
         }
 
-        class MPersistenciaException <<Pendiente>> {
+        class MPersistenciaException {
+            - {static} serialVersionUID : long = 1L
             - tipoError : TipoError
             --
+            + MPersistenciaException(tipoError : TipoError, mensaje : String, causa : Throwable)
             + getTipoError() : TipoError
         }
 
-        enum "MPersistenciaException.TipoError" as TipoError <<Pendiente>> {
+        enum "MPersistenciaException.TipoError" as TipoError {
             NO_EXISTE
             ERROR_ESCRITURA
             ERROR_LECTURA

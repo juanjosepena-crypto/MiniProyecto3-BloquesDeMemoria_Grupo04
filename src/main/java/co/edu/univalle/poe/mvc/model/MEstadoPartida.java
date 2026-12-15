@@ -1,5 +1,6 @@
 package co.edu.univalle.poe.mvc.model;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.HashMap;
 import java.util.Map;
@@ -7,6 +8,7 @@ import java.util.Map;
 /** Datos de una partida que se guardan en el archivo. Es una copia: no cambia si el juego continúa. */
 public class MEstadoPartida implements Serializable {
 
+    @Serial //Recomendación Editor Código
     private static final long serialVersionUID = 1L;
 
     private final MNivelDificultad nivel;

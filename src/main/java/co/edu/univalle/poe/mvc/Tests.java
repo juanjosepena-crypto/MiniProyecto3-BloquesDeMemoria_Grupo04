@@ -27,5 +27,9 @@ public class Tests {
         PruebaJuegoMemoria pruebaJuegoMemoria = new PruebaJuegoMemoria();
         pruebaJuegoMemoria.ejecutar();
         Thread.sleep(5000);
+
+        System.out.println("\n=== Prueba Persistencia ===");
+        PruebaPersistencia pruebaPersistencia = new PruebaPersistencia();
+        pruebaResultadoJugada.ejecutar();
     }
 }

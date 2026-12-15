@@ -1,9 +1,11 @@
 package co.edu.univalle.poe.mvc.model;
 
+import java.io.Serial;
 import java.io.Serializable;
 
 public class MBloque implements Serializable {
 
+    @Serial //Recomendación del editor de código
     private static final long serialVersionUID = 1L;
 
     private final int fila;
