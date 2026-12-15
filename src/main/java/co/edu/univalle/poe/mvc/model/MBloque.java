@@ -17,6 +17,14 @@ public class MBloque {
         this.estado = estado;
     }
 
+    //Requerido para MJuegoMemoria (Estado no varía al iniciar juego, aparte debería estar oculto)
+    public MBloque(int fila, int columna, String simbolo) {
+        this.fila = fila;
+        this.columna = columna;
+        this.simbolo = simbolo;
+        this.estado = MEstadoBloque.OCULTO;
+    }
+
 
     public int getFila() {
         return fila;

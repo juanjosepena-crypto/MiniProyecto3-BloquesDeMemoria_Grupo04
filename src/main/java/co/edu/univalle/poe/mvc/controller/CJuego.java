@@ -1,6 +1,6 @@
 package co.edu.univalle.poe.mvc.controller;
 
-import co.edu.univalle.poe.mvc.model.MNivelDificultad;
+import co.edu.univalle.poe.mvc.model.*;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
@@ -35,7 +35,12 @@ public class CJuego {
     @FXML
     private GridPane gridTablero;
 
-//    private final JuegoMemoria modelo = new JuegoMemoria();
+    private final MJuegoMemoria modelo = new MJuegoMemoria();
+
+    @FXML
+    public void initialize() {
+        cmbNivel.getItems().setAll(MNivelDificultad.values()); //Asignandole al ComboBox las dificultades
+    }
 
     @FXML
     private void onNuevaPartida() {
@@ -46,7 +51,7 @@ public class CJuego {
             nivelElegido = MNivelDificultad.FACIL;
             cmbNivel.setValue(nivelElegido);
         }
-//    iniciarNuevaPartidaConNivel(nivelElegido);
+    modelo.iniciarNuevaPartida(nivelElegido);
     }
 
     @FXML
