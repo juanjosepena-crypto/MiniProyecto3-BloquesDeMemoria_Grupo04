@@ -3,16 +3,16 @@
 
 title Bloques de Memoria - Grupo 04
 
-class Launcher {
+class Launcher <<Hecho>> {
     + main (args : String[] ) : void
 }
 
-class MainApp {
+class MainApp <<Hecho>> {
     + start(stage : Stage) : void
     + main(args : String[]) : void
 }
 
-class VJuego {
+class VJuego <<Falta conf gridTablero>> {
     - cmbNivel : ComboBox<NivelDificultad>
     - btnNuevaPartida : Button
     - btnGuardarPartida : Button
@@ -48,13 +48,13 @@ class CJuego {
     - onGuardarPartida() : void
     - onContinuarPartida() : void
     - iniciarNuevaPartidaConNivel(nivel : NivelDificultad) : void
-    - construirTableroGrafico() : void
+    - construirTablero() : void
     - manejarSeleccionBloque(fila : int, columna : int) : void
     - refrescarTablero() : void
     - actualizarIndicadores() : void
 }
 
-enum MNivelDificultad {
+enum MNivelDificultad <<Hecho>> {
     FACIL("Fácil", 2, 4)
     INTERMEDIO("Intermedio", 4, 4)
     AVANZADO("Avanzado", 4, 6)
@@ -67,15 +67,17 @@ enum MNivelDificultad {
     + getColumnas() : int
     + getTotalBloques() : int
     + getTotalParejas() : int
+
+    + toString() : String //Override
 }
 
-enum MEstadoBloque {
+enum MEstadoBloque <<Hecho>> {
     OCULTO
     VOLTEADO
     EMPAREJADO
 }
 
-enum MResultadoJugada {
+enum MResultadoJugada <<Hecho>> {
     IGNORADA
     PRIMER_BLOQUE_VOLTEADO
     PAREJA_ENCONTRADA
@@ -83,7 +85,7 @@ enum MResultadoJugada {
     PARTIDA_COMPLETADA
 }
 
-class MBloque {
+class MBloque <<Falta Serializar (?)>> {
     - {static} serialVersionUID : long = 1L
     - fila : int
     - columna : int
@@ -101,7 +103,7 @@ class MBloque {
     + estaEmparejado() : boolean
 }
 
-class MEstadoPartida {
+class MEstadoPartida <<Hecho>> {
     - {static} serialVersionUID : long = 1L
     - nivel : NivelDificultad
     - tablero : Bloque[][]
@@ -165,11 +167,11 @@ VJuego ..> CJuego : onAction's, código botones
 CJuego ..> VJuego : Estado Botones
 
 CJuego *-- MJuegoMemoria : gestiona lógica
-CJuego *-- MGestorPersistencia : persiste estado
+/' CJuego *-- MGestorPersistencia : persiste estado '/
 CJuego ..> MResultadoJugada : interpreta
 CJuego ..> MNivelDificultad : selecciona, devuelve Grid (x,y)
 CJuego ..> MEstadoPartida : transfiere
-CJuego ..> MPersistenciaException : captura errores
+/' CJuego ..> MPersistenciaException : captura errores '/
 
 MJuegoMemoria *-- "8..24" MBloque : tablero
 MJuegoMemoria --> MNivelDificultad : nivel actual
