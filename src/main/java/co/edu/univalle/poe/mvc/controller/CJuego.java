@@ -1,13 +1,13 @@
 package co.edu.univalle.poe.mvc.controller;
 
 import co.edu.univalle.poe.mvc.model.*;
+import javafx.animation.PauseTransition;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.layout.GridPane;
-
-import java.util.Optional;
+import javafx.util.Duration;
 
 public class CJuego {
     @FXML
@@ -37,50 +37,24 @@ public class CJuego {
     @FXML
     private GridPane gridTablero;
 
-    private Button[][] botonesTablero;
-
     private final MJuegoMemoria modelo = new MJuegoMemoria();
+
+    private Button[][] botonesTablero; //Un botón por cada bloque del modelo, en la misma posición
+
+    //Tiempo que permanecen visibles dos bloques que no coinciden
+    private final PauseTransition pausaDesacierto = new PauseTransition(Duration.seconds(1));
 
     @FXML
     public void initialize() {
         cmbNivel.getItems().setAll(MNivelDificultad.values()); //Asignandole al ComboBox las dificultades
         cmbNivel.setValue(MNivelDificultad.FACIL);
+        btnGuardarPartida.setDisable(true); //No hay partida en curso al abrir la aplicación
 
-        modelo.iniciarNuevaPartida(MNivelDificultad.FACIL);
-    }
-
-    @FXML
-    public void construirTablero() {
-        gridTablero.getChildren().clear(); //Inicializando tablero
-
-        int filas = modelo.getFilas();
-        int columnas = modelo.getColumnas();
-
-        botonesTablero = new Button[filas][columnas];
-
-        //double tamanoBoton = calcularTamanoBoton(modelo.getNivel());
-        for  (int fila = 0; fila < filas; fila++) { //Clásico recorrido de filas y columnas
-            for  (int columna = 0; columna < columnas; columna++) {//Creando botones en cada posición
-                Button boton = new Button();
-                boton.setPrefSize(50, 50);
-                boton.setMinSize(30, 30);
-                boton.setMaxSize(70, 70);
-
-                //Marca su fila y columna, características inmutables hasta que muera el objeto
-                final int filaActual = fila;
-                final int columnaActual = columna;
-
-                //debo Manejar la selección del bloque antes de agregar setOnAction, y antes de eso manejar las propias selecciones, parte del modelo
-                boton.setOnAction(event -> manejarSeleccionBloque(filaActual, columnaActual));
-
-            }
-        }
-    }
-
-
-    private void manejarSeleccionBloque(int filaActual, int columnaActual) {
-
-
+        pausaDesacierto.setOnFinished(evento -> {
+            modelo.finalizarPausaDesacierto();
+            refrescarTablero();
+            lblMensaje.setText("Selecciona el primer bloque.");
+        });
     }
 
     @FXML
@@ -92,7 +66,87 @@ public class CJuego {
             nivelElegido = MNivelDificultad.FACIL;
             cmbNivel.setValue(nivelElegido);
         }
-    modelo.iniciarNuevaPartida(nivelElegido);
+        pausaDesacierto.stop(); //Por si se inicia otra partida durante la pausa
+        modelo.iniciarNuevaPartida(nivelElegido);
+        construirTableroGrafico();
+        actualizarIndicadores();
+        lblMensaje.setText("Partida nueva. Selecciona el primer bloque.");
+    }
+
+    /** Crea un botón por cada bloque del nivel actual y los ubica en el GridPane. */
+    private void construirTableroGrafico() {
+        MNivelDificultad nivel = modelo.getNivel();
+        gridTablero.getChildren().clear(); //Quita los botones de la partida anterior
+        botonesTablero = new Button[nivel.getFilas()][nivel.getColumnas()];
+
+        for (int f = 0; f < nivel.getFilas(); f++) {
+            for (int c = 0; c < nivel.getColumnas(); c++) {
+                Button boton = new Button();
+                boton.getStyleClass().add("bloque");
+
+                int fila = f; //Copias: la expresión lambda sólo acepta variables que no cambian
+                int columna = c;
+                boton.setOnAction(evento -> manejarSeleccionBloque(fila, columna));
+
+                botonesTablero[f][c] = boton;
+                gridTablero.add(boton, c, f); //GridPane recibe primero la columna y luego la fila
+            }
+        }
+        refrescarTablero();
+    }
+
+    /** Envía la selección al modelo y muestra el resultado de la jugada. */
+    private void manejarSeleccionBloque(int fila, int columna) {
+        MResultadoJugada resultado = modelo.seleccionarBloque(fila, columna);
+        if (resultado == MResultadoJugada.IGNORADA) {
+            return;
+        }
+        refrescarTablero();
+        actualizarIndicadores();
+
+        switch (resultado) {
+            case PRIMER_BLOQUE_VOLTEADO:
+                lblMensaje.setText("Selecciona el segundo bloque.");
+                break;
+            case PAREJA_ENCONTRADA:
+                lblMensaje.setText("¡Pareja encontrada! Selecciona el primer bloque.");
+                break;
+            case NO_COINCIDEN:
+                lblMensaje.setText("No coinciden. Intenta recordarlos.");
+                pausaDesacierto.playFromStart();
+                break;
+            case PARTIDA_COMPLETADA:
+                lblMensaje.setText("¡Felicitaciones! Encontraste todas las parejas en " + modelo.getIntentos() + " intentos.");
+                break;
+            default:
+                break;
+        }
+    }
+
+    /** Muestra cada botón según el estado de su bloque en el modelo. */
+    private void refrescarTablero() {
+        for (int f = 0; f < botonesTablero.length; f++) {
+            for (int c = 0; c < botonesTablero[f].length; c++) {
+                MBloque bloque = modelo.getBloque(f, c);
+                Button boton = botonesTablero[f][c];
+
+                boton.setText(bloque.estaOculto() ? "?" : bloque.getSimbolo());
+                boton.getStyleClass().removeAll("volteado", "emparejado");
+                if (bloque.estaVolteado()) {
+                    boton.getStyleClass().add("volteado");
+                } else if (bloque.estaEmparejado()) {
+                    boton.getStyleClass().add("emparejado");
+                }
+            }
+        }
+    }
+
+    /** Actualiza las etiquetas de nivel, intentos y parejas. */
+    private void actualizarIndicadores() {
+        MNivelDificultad nivel = modelo.getNivel();
+        lblNivelActual.setText(nivel.getNombre());
+        lblIntentos.setText(String.valueOf(modelo.getIntentos()));
+        lblParejas.setText(modelo.getParejasEncontradas() + " de " + nivel.getTotalParejas());
     }
 
     @FXML

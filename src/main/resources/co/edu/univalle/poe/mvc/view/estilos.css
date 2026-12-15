@@ -1,0 +1,77 @@
+/* Estilos de VJuego.fxml */
+
+.ventana {
+    -fx-background-color: white;
+    -fx-font-size: 14px;
+}
+
+.titulo {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+}
+
+.boton-principal {
+    -fx-background-color: #9b1b3f;
+    -fx-text-fill: white;
+}
+
+.boton-principal:hover {
+    -fx-background-color: #7d1533;
+}
+
+.indicadores {
+    -fx-background-color: #f5f0f4;
+    -fx-background-radius: 6;
+    -fx-padding: 10;
+}
+
+.valor {
+    -fx-font-weight: bold;
+}
+
+.mensaje {
+    -fx-text-fill: #5f5a60;
+}
+
+/* Bloques del tablero y muestras de la leyenda. Sin otra clase, el bloque está oculto */
+.bloque, .muestra {
+    -fx-background-color: #f5f0f4;
+    -fx-border-color: #d5ccd3;
+    -fx-text-fill: #5f5a60;
+    -fx-alignment: center;
+}
+
+.bloque {
+    -fx-min-width: 84;
+    -fx-min-height: 72;
+    -fx-max-width: 84;
+    -fx-max-height: 72;
+    -fx-padding: 0;
+    -fx-font-size: 26px;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+    -fx-cursor: hand;
+}
+
+.bloque:hover, .bloque:focused {
+    -fx-border-color: #9b1b3f;
+}
+
+.muestra {
+    -fx-min-width: 26;
+    -fx-min-height: 26;
+    -fx-background-radius: 4;
+    -fx-border-radius: 4;
+}
+
+.volteado {
+    -fx-background-color: #fce4ec;
+    -fx-border-color: #9b1b3f;
+    -fx-text-fill: #9b1b3f;
+}
+
+.emparejado {
+    -fx-background-color: #dff2ea;
+    -fx-border-color: #8fc7b0;
+    -fx-text-fill: #222222;
+}

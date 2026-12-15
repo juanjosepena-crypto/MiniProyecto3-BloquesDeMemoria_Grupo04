@@ -1,191 +1,228 @@
 @startuml
-'https://plantuml.com/sequence-diagram
+'https://plantuml.com/class-diagram
 
 title Bloques de Memoria - Grupo 04
 
-class Launcher <<Hecho>> {
-    + main (args : String[] ) : void
+set separator none
+hide empty members
+
+legend right
+  <<Hecho>> : implementado en el código
+  <<Parcial>> : existe, pero le falta lo indicado en "Pendiente"
+  <<Pendiente>> : todavía no existe
+endlegend
+
+package "co.edu.univalle.poe.mvc" {
+
+    class Launcher <<Hecho>> {
+        + {static} main(args : String[]) : void
+    }
+
+    class BloquesMemoriaApplication <<Hecho>> {
+        + start(stage : Stage) : void
+    }
+
+    package "view" {
+        class "VJuego.fxml" as VJuego <<FXML>> <<Hecho>> {
+            cmbNivel : ComboBox<MNivelDificultad>
+            btnNuevaPartida : Button
+            btnGuardarPartida : Button
+            btnContinuarPartida : Button
+            lblNivelActual : Label
+            lblIntentos : Label
+            lblParejas : Label
+            lblMensaje : Label
+            gridTablero : GridPane
+        }
+    }
+
+    package "controller" {
+        class CJuego <<Parcial>> {
+            - cmbNivel : ComboBox<MNivelDificultad>
+            - btnNuevaPartida : Button
+            - btnGuardarPartida : Button
+            - btnContinuarPartida : Button
+            - lblNivelActual : Label
+            - lblIntentos : Label
+            - lblParejas : Label
+            - lblMensaje : Label
+            - gridTablero : GridPane
+            - modelo : MJuegoMemoria
+            - botonesTablero : Button[][]
+            - pausaDesacierto : PauseTransition
+            --
+            + initialize() : void
+            - onNuevaPartida() : void
+            - construirTableroGrafico() : void
+            - manejarSeleccionBloque(fila : int, columna : int) : void
+            - refrescarTablero() : void
+            - actualizarIndicadores() : void
+            .. Pendiente ..
+            - persistencia : MGestorPersistencia
+            - onGuardarPartida() : void
+            - onContinuarPartida() : void
+        }
+    }
+
+    package "model" {
+        enum MNivelDificultad <<Hecho>> {
+            FACIL("Fácil", 2, 4)
+            INTERMEDIO("Intermedio", 4, 4)
+            AVANZADO("Avanzado", 4, 6)
+            --
+            - nombre : String
+            - filas : int
+            - columnas : int
+            --
+            + getNombre() : String
+            + getFilas() : int
+            + getColumnas() : int
+            + getTotalBloques() : int
+            + getTotalParejas() : int
+            + toString() : String
+        }
+
+        enum MEstadoBloque <<Hecho>> {
+            OCULTO
+            VOLTEADO
+            EMPAREJADO
+        }
+
+        enum MResultadoJugada <<Hecho>> {
+            IGNORADA
+            PRIMER_BLOQUE_VOLTEADO
+            PAREJA_ENCONTRADA
+            NO_COINCIDEN
+            PARTIDA_COMPLETADA
+        }
+
+        class MBloque <<Parcial>> {
+            - fila : int
+            - columna : int
+            - simbolo : String
+            - estado : MEstadoBloque
+            --
+            + MBloque(fila : int, columna : int, simbolo : String, estado : MEstadoBloque)
+            + MBloque(fila : int, columna : int, simbolo : String)
+            + getFila() : int
+            + getColumna() : int
+            + getSimbolo() : String
+            + getEstado() : MEstadoBloque
+            + estaOculto() : boolean
+            + estaVolteado() : boolean
+            + estaEmparejado() : boolean
+            + voltear() : void
+            + ocultar() : void
+            + emparejar() : void
+            .. Pendiente ..
+            - {static} serialVersionUID : long = 1L
+            + copiar() : MBloque
+            Implementar Serializable
+        }
+
+        class MJuegoMemoria <<Parcial>> {
+            - {static} SIMBOLOS_DISPONIBLES : List<String>
+            - nivel : MNivelDificultad
+            - tablero : MBloque[][]
+            - intentos : int
+            - parejasEncontradas : int
+            - primerBloqueSeleccionado : MBloque
+            - segundoBloqueSeleccionado : MBloque
+            - enPausa : boolean
+            - partidaFinalizada : boolean
+            --
+            + iniciarNuevaPartida(nivelSeleccionado : MNivelDificultad) : void
+            + getNivel() : MNivelDificultad
+            + getIntentos() : int
+            + getParejasEncontradas() : int
+            + getBloque(fila : int, columna : int) : MBloque
+            + estaEnPausa() : boolean
+            + estaFinalizada() : boolean
+            + seleccionarBloque(fila : int, columna : int) : MResultadoJugada
+            + finalizarPausaDesacierto() : void
+            - limpiarSeleccion() : void
+            .. Pendiente ..
+            + puedeGuardar() : boolean
+            + exportarEstado() : MEstadoPartida
+            + cargarDesdeEstado(estado : MEstadoPartida) : void
+        }
+
+        class MEstadoPartida <<Pendiente>> {
+            - {static} serialVersionUID : long = 1L
+            - nivel : MNivelDificultad
+            - tablero : MBloque[][]
+            - parejasEncontradas : int
+            - intentos : int
+            --
+            + MEstadoPartida(nivel : MNivelDificultad, tablero : MBloque[][], parejasEncontradas : int, intentos : int)
+            + getNivel() : MNivelDificultad
+            + getTableroCopia() : MBloque[][]
+            + getParejasEncontradas() : int
+            + getIntentos() : int
+            + validar() : void
+        }
+
+        class MGestorPersistencia <<Pendiente>> {
+            + {static} NOMBRE_ARCHIVO_POR_DEFECTO : String
+            - rutaArchivo : Path
+            --
+            + MGestorPersistencia()
+            + MGestorPersistencia(rutaArchivo : Path)
+            + existePartidaGuardada() : boolean
+            + guardarPartida(estado : MEstadoPartida) : void
+            + cargarPartida() : MEstadoPartida
+        }
+
+        class MPersistenciaException <<Pendiente>> {
+            - tipoError : TipoError
+            --
+            + getTipoError() : TipoError
+        }
+
+        enum "MPersistenciaException.TipoError" as TipoError <<Pendiente>> {
+            NO_EXISTE
+            ERROR_ESCRITURA
+            ERROR_LECTURA
+            ARCHIVO_INVALIDO
+        }
+    }
 }
 
-class MainApp <<Hecho>> {
-    + start(stage : Stage) : void
-    + main(args : String[]) : void
-}
+class "javafx.application.Application" as Application
+interface "java.io.Serializable" as Serializable
+class "java.lang.Exception" as Exception
 
-class VJuego <<Falta conf gridTablero>> {
-    - cmbNivel : ComboBox<NivelDificultad>
-    - btnNuevaPartida : Button
-    - btnGuardarPartida : Button
-    - btnContinuarPartida : Button
+' Arranque y vista
+BloquesMemoriaApplication --|> Application
+Launcher ..> BloquesMemoriaApplication : lanza
+BloquesMemoriaApplication ..> VJuego : carga
+VJuego ..> CJuego : fx:controller, onAction
+CJuego ..> VJuego : actualiza (@FXML)
 
-    - lblNivelActual : Label
-    - lblIntentos : Label
-    - lblParejas : Label
-    - lblMensaje : Label
-
-    - gridTablero : GridPane
-    --
-    //Sólo objetos en pantalla, nada de métodos
-}
-
-class CJuego {
-    - cmbNivel : ComboBox<MNivelDificultad>
-    - btnNuevaPartida : Button
-    - btnGuardarPartida : Button
-    - btnContinuarPartida : Button
-    - lblNivelActual : Label
-    - lblIntentos : Label
-    - lblParejas : Label
-    - lblMensaje : Label
-    - gridTablero : GridPane
-    - modelo : JuegoMemoria
-    - persistencia : GestorPersistencia
-    - pausaDesacierto : PauseTransition
-    - botonesTablero : Button[][]
-    --
-    + initialize() : void
-    - onNuevaPartida() : void
-    - onGuardarPartida() : void
-    - onContinuarPartida() : void
-    - iniciarNuevaPartidaConNivel(nivel : NivelDificultad) : void
-    - construirTablero() : void
-    - manejarSeleccionBloque(fila : int, columna : int) : void
-    - refrescarTablero() : void
-    - actualizarIndicadores() : void
-}
-
-enum MNivelDificultad <<Hecho>> {
-    FACIL("Fácil", 2, 4)
-    INTERMEDIO("Intermedio", 4, 4)
-    AVANZADO("Avanzado", 4, 6)
-    --
-    - nombre : String
-    - filas : int
-    - columnas : int
-    + getNombre() : String
-    + getFilas() : int
-    + getColumnas() : int
-    + getTotalBloques() : int
-    + getTotalParejas() : int
-
-    + toString() : String //Override
-}
-
-enum MEstadoBloque <<Hecho>> {
-    OCULTO
-    VOLTEADO
-    EMPAREJADO
-}
-
-enum MResultadoJugada <<Hecho>> {
-    IGNORADA
-    PRIMER_BLOQUE_VOLTEADO
-    PAREJA_ENCONTRADA
-    NO_COINCIDEN
-    PARTIDA_COMPLETADA
-}
-
-class MBloque <<Falta Serializar (?)>> {
-    - {static} serialVersionUID : long = 1L
-    - fila : int
-    - columna : int
-    - simbolo : String
-    - estado : EstadoBloque
-    --
-    + MBloque(fila : int, columna : int, simbolo : String, estado : MEstadoBloque)
-    + MBloque(fila : int, columna : int, simbolo : String)
-    + copiar() : Bloque
-    + voltear() : void
-    + ocultar() : void
-    + emparejar() : void
-    + estaOculto() : boolean
-    + estaVolteado() : boolean
-    + estaEmparejado() : boolean
-}
-
-class MEstadoPartida <<Hecho>> {
-    - {static} serialVersionUID : long = 1L
-    - nivel : NivelDificultad
-    - tablero : Bloque[][]
-    - parejasEncontradas : int
-    - intentos : int
-    --
-    + MEstadoPartida(nivel : NivelDificultad, tablero : Bloque[][], parejasEncontradas : int, intentos : int)
-    + getNivel() : NivelDificultad
-    + getTableroCopia() : Bloque[][]
-    + getParejasEncontradas() : int
-    + getIntentos() : int
-    + validar() : void
-}
-
-class MJuegoMemoria {
-    - {static} SIMBOLOS_DISPONIBLES : List<String>
-    - nivel : NivelDificultad
-    - tablero : Bloque[][]
-    - intentos : int
-    - parejasEncontradas : int
-    - primerBloqueSeleccionado : Bloque
-    - segundoBloqueSeleccionado : Bloque
-    - enPausa : boolean
-    - partidaFinalizada : boolean
-    --
-    + iniciarNuevaPartida(nivel : NivelDificultad) : void
-    + seleccionarBloque(fila : int, columna : int) : ResultadoJugada
-    + finalizarPausaDesacierto() : void
-    + puedeGuardar() : boolean
-    + exportarEstado() : EstadoPartida
-    + cargarDesdeEstado(estado : EstadoPartida) : void
-}
-
-class MGestorPersistencia {
-    + {static} NOMBRE_ARCHIVO_POR_DEFECTO : String
-    - rutaArchivo : Path
-    --
-    + MGestorPersistencia()
-    + MGestorPersistencia(rutaArchivo : Path)
-    + existePartidaGuardada() : boolean
-    + guardarPartida(estado : EstadoPartida) : void
-    + cargarPartida() : EstadoPartida
-}
-
-class MPersistenciaException {
-    - tipoError : TipoError
-    + getTipoError() : TipoError
-}
-
-enum "MPersistenciaException.TipoError" as TipoError {
-    NO_EXISTE
-    ERROR_ESCRITURA
-    ERROR_LECTURA
-    ARCHIVO_INVALIDO
-}
-
-
-Launcher ..> MainApp
-MainApp ..> VJuego
-VJuego ..> CJuego : onAction's, código botones
-CJuego ..> VJuego : Estado Botones
-
-CJuego *-- MJuegoMemoria : gestiona lógica
-/' CJuego *-- MGestorPersistencia : persiste estado '/
+' Controlador y modelo
+CJuego *-- MJuegoMemoria : modelo
+CJuego *-- MGestorPersistencia : persistencia
+CJuego ..> MNivelDificultad : selecciona
 CJuego ..> MResultadoJugada : interpreta
-CJuego ..> MNivelDificultad : selecciona, devuelve Grid (x,y)
 CJuego ..> MEstadoPartida : transfiere
-/' CJuego ..> MPersistenciaException : captura errores '/
+CJuego ..> MPersistenciaException : captura
 
+' Modelo
 MJuegoMemoria *-- "8..24" MBloque : tablero
 MJuegoMemoria --> MNivelDificultad : nivel actual
 MJuegoMemoria ..> MResultadoJugada : retorna
 MJuegoMemoria ..> MEstadoPartida : exporta / carga
-
 MBloque --> MEstadoBloque : estado
-MBloque ..|> Serializable
 
+' Persistencia
+MBloque ..|> Serializable
 MEstadoPartida ..|> Serializable
 MEstadoPartida --> MNivelDificultad : nivel
 MEstadoPartida *-- "8..24" MBloque : copia tablero
-
 MGestorPersistencia ..> MEstadoPartida : serializa / deserializa
-MPersistenciaException *-- TipoError
+MGestorPersistencia ..> MPersistenciaException : lanza
+MPersistenciaException --|> Exception
+MPersistenciaException +-- TipoError
+MPersistenciaException --> TipoError : tipoError
 
 @enduml

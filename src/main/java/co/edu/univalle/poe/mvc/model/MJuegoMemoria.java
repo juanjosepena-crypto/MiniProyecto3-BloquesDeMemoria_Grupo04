@@ -13,7 +13,6 @@ public class MJuegoMemoria {
 
     private MBloque primerBloqueSeleccionado;
     private MBloque segundoBloqueSeleccionado;
-
     private boolean enPausa;
     private boolean partidaFinalizada;
 
@@ -49,70 +48,61 @@ public class MJuegoMemoria {
         this.partidaFinalizada = false;
     }
 
-    private MResultadoJugada seleccionarBloque(int fila, int columna) {
-        if (tablero[fila][columna] == null || enPausa || partidaFinalizada) {
-            return MResultadoJugada.IGNORADA;
-        } //Si no hay objeto tipo bloque en [fila][columna], o si juego está en pausa o finalizada, no hace nada
-
-        if (fila < 0 || fila >= nivel.getFilas() || columna < 0 || columna >= nivel.getColumnas()) {
-            return MResultadoJugada.IGNORADA;
-        }//Si por alguna razón la fila o columna del objeto no está dentro del grid, lo ignora
-
-        MBloque bloque = tablero[fila][columna];
-
-        // Clic sobre un bloque ya volteado (mismo bloque) o ya emparejado no cuenta como jugada
-        if (!bloque.estaOculto()) {
+    /** Voltea el bloque indicado y, si es el segundo del turno, lo compara con el primero. */
+    public MResultadoJugada seleccionarBloque(int fila, int columna) {
+        if (tablero == null || enPausa || partidaFinalizada) {
             return MResultadoJugada.IGNORADA;
         }
 
-        // Caso 1: Selección del primer bloque del turno
+        MBloque bloque = tablero[fila][columna];
+        if (!bloque.estaOculto()) { //Es el mismo bloque del turno o uno ya emparejado
+            return MResultadoJugada.IGNORADA;
+        }
+
+        bloque.voltear();
         if (primerBloqueSeleccionado == null) {
-            bloque.voltear();
             primerBloqueSeleccionado = bloque;
             return MResultadoJugada.PRIMER_BLOQUE_VOLTEADO;
         }
 
-        // Caso 2: Selección del segundo bloque del turno
-        bloque.voltear();
         segundoBloqueSeleccionado = bloque;
-        intentos++;
-
-        if (primerBloqueSeleccionado.getSimbolo().equals(segundoBloqueSeleccionado.getSimbolo())) {
-            primerBloqueSeleccionado.emparejar();
-            segundoBloqueSeleccionado.emparejar();
-            parejasEncontradas++;
-            primerBloqueSeleccionado = null;
-            segundoBloqueSeleccionado = null;
-
-            if (parejasEncontradas == nivel.getTotalParejas()) {
-                partidaFinalizada = true;
-                return MResultadoJugada.PARTIDA_COMPLETADA;
-            }//Si una vez emparejado 2 bloques la cantidad de parejas encontradas es igual al total de parejas, Finaliza partida
-
-            return MResultadoJugada.PAREJA_ENCONTRADA;
-        }
-
-        else {
-            // Bloquea nuevas selecciones hasta que el controlador complete la pausa de 1 segundo
-            enPausa = true;
+        intentos++; //Un intento son dos bloques volteados
+        if (!primerBloqueSeleccionado.getSimbolo().equals(segundoBloqueSeleccionado.getSimbolo())) {
+            enPausa = true; //Quedan visibles hasta que se llame a finalizarPausaDesacierto()
             return MResultadoJugada.NO_COINCIDEN;
         }
+
+        primerBloqueSeleccionado.emparejar();
+        segundoBloqueSeleccionado.emparejar();
+        parejasEncontradas++;
+        limpiarSeleccion();
+
+        if (parejasEncontradas == nivel.getTotalParejas()) {
+            partidaFinalizada = true;
+            return MResultadoJugada.PARTIDA_COMPLETADA;
+        }
+        return MResultadoJugada.PAREJA_ENCONTRADA;
     }
 
+    /** Oculta los dos bloques que no coincidieron y permite iniciar otro intento. */
+    public void finalizarPausaDesacierto() {
+        if (!enPausa) {
+            return;
+        }
+        primerBloqueSeleccionado.ocultar();
+        segundoBloqueSeleccionado.ocultar();
+        limpiarSeleccion();
+        enPausa = false;
+    }
+
+    private void limpiarSeleccion() {
+        primerBloqueSeleccionado = null;
+        segundoBloqueSeleccionado = null;
+    }
+
+    //Métodos de consulta: el controlador los usa para mostrar los datos, sin modificarlos
     public MNivelDificultad getNivel() {
         return nivel;
-    }
-
-    public MBloque getBloque(int fila, int columna) {
-        return tablero[fila][columna];
-    }
-
-    public int getFilas() {
-        return (nivel != null) ? nivel.getFilas() : 0;
-    }
-
-    public int getColumnas() {
-        return (nivel != null) ? nivel.getColumnas() : 0;
     }
 
     public int getIntentos() {
@@ -123,16 +113,15 @@ public class MJuegoMemoria {
         return parejasEncontradas;
     }
 
-    public int getTotalParejas() {
-        return (nivel != null) ? nivel.getTotalParejas() : 0;
+    public MBloque getBloque(int fila, int columna) {
+        return tablero[fila][columna];
     }
 
-    public boolean isEnPausa() {
+    public boolean estaEnPausa() {
         return enPausa;
     }
 
-    public boolean isPartidaFinalizada() {
+    public boolean estaFinalizada() {
         return partidaFinalizada;
     }
-
 }
