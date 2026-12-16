@@ -46,6 +46,8 @@ package "co.edu.univalle.poe.mvc" {
             - botonesTablero : Button[][]
             - pausaDesacierto : PauseTransition
             --
+            + CJuego()
+            + CJuego(persistencia : MGestorPersistencia)
             + initialize() : void
             - onNuevaPartida() : void
             - construirTableroGrafico() : void
@@ -55,6 +57,14 @@ package "co.edu.univalle.poe.mvc" {
             - actualizarBotones() : void
             - onGuardarPartida() : void
             - onContinuarPartida() : void
+            - manejarError(e : MPersistenciaException) : void
+            # mostrarLogro(mensaje : String) : void
+            # preguntarTrasError(e : MPersistenciaException) : OpcionTrasError
+        }
+
+        enum "CJuego.OpcionTrasError" as OpcionTrasError {
+            VOLVER_AL_MENU
+            NUEVA_PARTIDA
         }
     }
 
@@ -199,6 +209,7 @@ CJuego ..> MNivelDificultad : selecciona
 CJuego ..> MResultadoJugada : interpreta
 CJuego ..> MEstadoPartida : transfiere
 CJuego ..> MPersistenciaException : captura
+CJuego +-- OpcionTrasError
 
 ' Modelo
 MJuegoMemoria *-- "8..24" MBloque : tablero
